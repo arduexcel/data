@@ -184,7 +184,8 @@ document.addEventListener("keydown", function (event) {
     if (
       num &&
       price &&
-      document.getElementById("main-content").style.display !== "none"
+      document.getElementById("main-content").style.display !== "none" &&
+      document.getElementById("myModal").style.display !== "block"
     ) {
       handleAction();
     }
@@ -393,12 +394,9 @@ function setCarData(match) {
 
 function toggleMode(mode) {
   if (mode === "report") {
-    var modal = document.getElementById("myModal");
-    var iframe = document.getElementById("reportFrame");
-    iframe.src =
-      "https://arduexcel.github.io/data12/?user=" +
-      encodeURIComponent(currentUser);
-    modal.style.display = "block";
+    document.getElementById("summaryDate").value = getTodayStr();
+    document.getElementById("myModal").style.display = "block";
+    loadSummaryReport();
     return;
   }
   if (currentMode === mode) {
@@ -775,11 +773,72 @@ document.addEventListener("click", function (e) {
   )
     return;
   if (document.getElementById("report-modal").style.display === "flex") return;
+  if (document.getElementById("myModal").style.display === "block") return;
   if (document.getElementById("login-overlay").style.display !== "none") return;
   document.getElementById("carNumberInput").focus();
 });
 
 function closeModal() {
   document.getElementById("myModal").style.display = "none";
-  document.getElementById("reportFrame").src = "";
+  document.getElementById("carNumberInput").focus();
+}
+
+// ڕاپۆرتی کۆتایی بۆ بەروارێکی دیاریکراو
+async function loadSummaryReport() {
+  const day = document.getElementById("summaryDate").value || getTodayStr();
+  const range = document.getElementById("s-range");
+  const printBtn = document.querySelector("#myModal .print-button");
+  document.getElementById("s-user").innerText = "کارمەند: " + currentUser;
+  document.getElementById("s-day").innerText =
+    "بەروار: " + day.replace(/-/g, "/");
+  document.getElementById("s-time").innerText =
+    "کات: " + new Date().toLocaleString("en-GB");
+  document.getElementById("s-count").innerText = "کۆی پسووڵە: 0";
+  document.getElementById("s-money").innerText = "0 د.ع";
+  range.innerText = "بار دەبێت...";
+  printBtn.disabled = true;
+
+  try {
+    const snap = await db1
+      .collection("Invoices")
+      .doc(day)
+      .collection("AllInvoices")
+      .where("employee", "==", currentUser)
+      .where("status", "==", "active")
+      .get();
+    // ئەگەر لەکاتی بارکردندا بەروار گۆڕدرا، ئەم ئەنجامە کۆنە فڕێ بدە
+    if (document.getElementById("summaryDate").value !== day) return;
+
+    let total = 0,
+      nos = [];
+    snap.forEach((doc) => {
+      const d = doc.data();
+      nos.push(parseInt(d.invoiceNo));
+      total += parseInt(d.price || 0);
+    });
+
+    if (nos.length > 0) {
+      range.innerHTML = `لە پسووڵە: ${Math.min(...nos)} <br> بۆ پسووڵە: ${Math.max(...nos)}`;
+      document.getElementById("s-count").innerText =
+        "کۆی پسووڵە: " + nos.length;
+      document.getElementById("s-money").innerText =
+        total.toLocaleString() + " د.ع";
+    } else {
+      range.innerText = "هیچ داتایەک نەدۆزرایەوە";
+    }
+    printBtn.disabled = false;
+  } catch (e) {
+    console.error(e);
+    range.innerText = "هەڵە لە پەیوەندی داتابەیس";
+  }
+}
+
+function printSummaryReport() {
+  document.getElementById("s-time").innerText =
+    "کات: " + new Date().toLocaleString("en-GB");
+  document.getElementById("summary-print").innerHTML =
+    document.getElementById("summary-card").innerHTML;
+  document.body.classList.add("print-summary");
+  window.print();
+  document.body.classList.remove("print-summary");
 }

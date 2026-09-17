@@ -262,12 +262,34 @@
       <p id="p-user" style="font-size: 20px"></p>
     </div>
 
-   <div id="myModal" class="modal">
-  <div class="modal-content">
-    <span class="close" onclick="closeModal()">&times;</span>
-    <iframe id="reportFrame" src="" style="width:100%; height:500px; border:none;"></iframe>
-  </div>
-</div>
+    <div id="myModal" class="modal">
+      <div class="modal-content summary-modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="summary-controls">
+          <label for="summaryDate">بەروار:</label>
+          <input type="date" id="summaryDate" onchange="loadSummaryReport()" />
+          <button class="print-button" onclick="printSummaryReport()">
+            🖨️ پرنتکردنی ڕاپۆرت
+          </button>
+        </div>
+        <div id="summary-card" class="report-card">
+          <img src="https://arduexcel.github.io/img/ms-icon-144x144.png" />
+          <h2>تێرمناڵی سه‌ره‌كی سلێمانی</h2>
+          <h3>ڕاپۆرتی کۆتایی</h3>
+          <div class="line"></div>
+          <div class="info" id="s-user">کارمەند: ...</div>
+          <div class="info" id="s-day">بەروار: --</div>
+          <div class="info" id="s-time">کات: --:--</div>
+          <div class="range-box" id="s-range">لە پسووڵە: -- <br />بۆ پسووڵە: --</div>
+          <div class="line"></div>
+          <div class="info" id="s-count">کۆی پسووڵە: 0</div>
+          <div class="range-box" id="s-money">0 د.ع</div>
+          <p class="footer-sig">واژۆی كارمه‌ند</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="summary-print"></div>
 
     <script src="script.js"></script>
   </body>
